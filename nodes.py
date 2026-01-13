@@ -87,6 +87,39 @@ class TensorShowShape:
         tensorShape(tensor)
         return {"ui": {"text": shapes}}
 
+class TensorGetShape:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "tensor": (any_type,),
+                "return_index": ("INT", {"default": 0, "min": 0, "max": 10, "step": 1}),
+            }
+        }
+
+    RETURN_TYPES = ("shape",)
+    RETURN_NAMES = ("shape",)
+    FUNCTION = "process_tensor"
+    CATEGORY = "tensor/utils"
+
+    def process_tensor(self, tensor, return_index=0): # get first shape
+        shape_list = []
+
+        def tensorShape(tensor):
+            if isinstance(tensor, dict):
+                for k in tensor:
+                    tensorShape(tensor[k])
+            elif isinstance(tensor, list):
+                for i in range(len(tensor)):
+                    tensorShape(tensor[i])
+            elif hasattr(tensor, 'shape'):
+                shape_list.append(list(tensor.shape))
+        tensorShape(tensor)
+        if len(shape_list) > return_index:
+            return (shape_list[return_index],)
+        else:
+            return ([],)
+
 class TensorSqueeze:
     @classmethod
     def INPUT_TYPES(cls):
@@ -147,6 +180,22 @@ class TensorUnsqueeze:
             processed = tensor
         return (processed,)
 
+class TensorEmpty:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "shape": ("shape",),
+            }
+        }
+
+    RETURN_TYPES = (any_type,)
+    FUNCTION = "process_tensor"
+    CATEGORY = "tensor/utils"
+
+    def process_tensor(self, shape):
+        tensor = torch.empty(shape)
+        return (tensor,)
 
 # 註冊節點
 NODE_CLASS_MAPPINGS = {
@@ -155,6 +204,8 @@ NODE_CLASS_MAPPINGS = {
     "TensorShowShape": TensorShowShape,
     "TensorSqueeze": TensorSqueeze,
     "TensorUnsqueeze": TensorUnsqueeze,
+    "TensorEmpty": TensorEmpty,
+    "TensorGetShape": TensorGetShape,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -163,4 +214,6 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TensorShowShape": "Tensor Show Shape",
     "TensorSqueeze": "Tensor Squeeze",
     "TensorUnsqueeze": "Tensor Unsqueeze",
+    "TensorEmpty": "Tensor Empty",
+    "TensorGetShape": "Tensor Get Shape",
 }
