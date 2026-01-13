@@ -102,10 +102,20 @@ class TensorSqueeze:
     CATEGORY = "tensor/utils"
 
     def process_tensor(self, tensor, dim):
-        if dim is not None:
-            processed = torch.squeeze(tensor, dim=dim)
+        if (type(tensor) is torch.Tensor):
+            if dim is not None:
+                processed = torch.squeeze(tensor, dim=dim)
+            else:
+                processed = torch.squeeze(tensor)
+        elif isinstance(tensor, list):
+            for i in range(len(tensor)):
+                tensor[i] = self.process_tensor(tensor[i], dim)[0]
+        elif isinstance(tensor, dict):
+            for k in tensor:
+                tensor[k] = self.process_tensor(tensor[k], dim)[0]
+            processed = tensor
         else:
-            processed = torch.squeeze(tensor)
+            processed = tensor
 
         return (processed,)
 
@@ -124,7 +134,17 @@ class TensorUnsqueeze:
     CATEGORY = "tensor/utils"
 
     def process_tensor(self, tensor, dim):
-        processed = torch.unsqueeze(tensor, dim=dim)
+        if(type(tensor) is torch.Tensor):
+            processed = torch.unsqueeze(tensor, dim=dim)
+        elif isinstance(tensor, list):
+            for i in range(len(tensor)):
+                tensor[i] = self.process_tensor(tensor[i], dim)[0]
+        elif isinstance(tensor, dict):
+            for k in tensor:
+                tensor[k] = self.process_tensor(tensor[k], dim)[0]
+            processed = tensor
+        else:
+            processed = tensor
         return (processed,)
 
 
