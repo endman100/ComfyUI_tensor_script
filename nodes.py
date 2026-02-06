@@ -1,4 +1,6 @@
 import torch
+from comfy.comfy_types import IO, ComfyNodeABC, InputTypeDict, FileLocator
+
 class AlwaysEqualProxy(str):
     def __eq__(self, _):
         return True
@@ -197,6 +199,47 @@ class TensorEmpty:
         tensor = torch.empty(shape)
         return (tensor,)
 
+class DictGetItem:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "dictionary": (any_type,),
+                "key": (IO.STRING, {"multiline": True, "dynamicPrompts": True, "tooltip": "target key to get value from dictionary"}),
+            }
+        }
+
+    RETURN_TYPES = (any_type,)
+    FUNCTION = "process_dict"
+    CATEGORY = "dict/utils"
+
+    def process_dict(self, dictionary, key):
+        if isinstance(dictionary, dict) and key in dictionary:
+            return (dictionary[key],)
+        else:
+            return (None,)
+
+class ListGetIndex:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "lst": (any_type,),
+                "index": ("INT", {"default": 0, "min": 0, "max": 100, "step": 1}),
+            }
+        }
+
+    RETURN_TYPES = (any_type,)
+    FUNCTION = "process_list"
+    CATEGORY = "list/utils"
+
+    def process_list(self, lst, index):
+        if isinstance(lst, list) and 0 <= index < len(lst):
+            return (lst[index],)
+        else:
+            return (None,)
+
+
 # 註冊節點
 NODE_CLASS_MAPPINGS = {
     "LatentSqueeze": LatentSqueeze,
@@ -206,6 +249,8 @@ NODE_CLASS_MAPPINGS = {
     "TensorUnsqueeze": TensorUnsqueeze,
     "TensorEmpty": TensorEmpty,
     "TensorGetShape": TensorGetShape,
+    "DictGetItem": DictGetItem,
+    "ListGetIndex": ListGetIndex,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -216,4 +261,6 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TensorUnsqueeze": "Tensor Unsqueeze",
     "TensorEmpty": "Tensor Empty",
     "TensorGetShape": "Tensor Get Shape",
+    "DictGetItem": "Dict Get Item",
+    "ListGetIndex": "List Get Index",
 }
